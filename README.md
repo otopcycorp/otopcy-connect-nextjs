@@ -22,7 +22,8 @@ Sans signature valide d'Otopcy, la route répond 404.
 5. Chez l'hébergeur, créer deux variables d'environnement, affichées dans Otopcy Pilote, Otopcy+ Pro, Comptes Pro. Aucune n'est secrète.
    - `OTOPCY_CLE_PUBLIQUE` : la clé publique d'Otopcy.
    - `OTOPCY_SITE` : l'identifiant du site chez Otopcy. La signature d'Otopcy porte cet identifiant : une requête signée pour un autre site est refusée.
-6. Déployer, puis dans Pilote, sur la ligne du site, cliquer sur « Activer le connecteur Next.js » puis « Relever maintenant ».
+6. Copier `middleware.ts` à la racine du projet, ou dans `src/`. C'est lui qui applique une suspension décidée dans Pilote. Si le projet a déjà un middleware, y ajouter l'appel à `suspendu()`.
+7. Déployer, puis dans Pilote, sur la ligne du site, cliquer sur « Activer le connecteur Next.js » puis « Relever maintenant ».
 
 ## Ce qui n'est pas fait à distance
 
