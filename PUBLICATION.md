@@ -1,6 +1,6 @@
 # Publier @otopcy/connect sur npm
 
-État au 28 novembre 2026 : la version 1.0.0 est publiée sur npm, avec provenance. La version 1.0.1 (bannière, guide et contacts dans le README) est prête. Les 8 tests passent (`npm test`), et le paquet a été essayé sur un vrai site Next.js 16.4.6 : route App Router, route Pages Router, route Edge et compteur de visites.
+État au 28 novembre 2026 : la version 1.0.1 est en ligne sur npm, avec provenance, publiée sans jeton (publieur de confiance validé, jeton provisoire et secret `NPM_TOKEN` supprimés). La version `0.0.0-stage` de la liste est un emplacement créé par npm pour la publication préparée, pas une version du paquet. Les 8 tests passent (`npm test`), et le paquet a été essayé sur un vrai site Next.js 16.4.6 : route App Router, route Pages Router, route Edge et compteur de visites.
 
 ## Pourquoi un dépôt GitHub public à part
 
