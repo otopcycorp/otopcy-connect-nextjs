@@ -1,30 +1,91 @@
-# Otopcy Connect pour Next.js
+# @otopcy/connect
 
-Relie un site Next.js réalisé par Otopcy à l'espace client Otopcy+ Pro. Otopcy appelle la route `/api/otopcy` chaque heure, avec une requête signée. Le site renvoie :
+Connects a Next.js website to [Otopcy+ Pro](https://otopcy.com/otopcy-plus-pro), the website care service by Otopcy. Version française : [README.fr.md](README.fr.md).
 
-- ses versions de Next.js, de React et de Node.js ;
-- l'identifiant et la date de sa compilation ;
-- ses dépendances périmées et leurs failles connues.
+Once installed, Otopcy reads every hour, through a request it signs:
 
-Sans signature valide d'Otopcy, la route répond 404.
+- the versions of Next.js, React and Node.js;
+- the id and date of the current build;
+- outdated dependencies (`npm outdated`) and known vulnerabilities (`npm audit`), computed at build time.
 
-## Installation (équipe Otopcy)
+It also adds a cookieless visit counter and lets Otopcy put up a neutral "temporarily unavailable" page when a site is suspended.
 
-1. Copier `app/api/otopcy/route.ts` dans le projet.
-   - Avec un dossier `src/`, le placer dans `src/app/api/otopcy/route.ts`.
-   - Corriger alors le chemin de l'import du rapport : `../../../../.otopcy/rapport.json`.
-2. Copier `scripts/otopcy-rapport.mjs`, puis ajouter dans `package.json` :
-   ```json
-   "scripts": { "prebuild": "node scripts/otopcy-rapport.mjs" }
-   ```
-3. Dans `tsconfig.json`, vérifier que `"resolveJsonModule": true` est présent. C'est le réglage par défaut de Next.js.
-4. Ajouter `.otopcy/` au `.gitignore`.
-5. Chez l'hébergeur, créer deux variables d'environnement, affichées dans Otopcy Pilote, Otopcy+ Pro, Comptes Pro. Aucune n'est secrète.
-   - `OTOPCY_CLE_PUBLIQUE` : la clé publique d'Otopcy.
-   - `OTOPCY_SITE` : l'identifiant du site chez Otopcy. La signature d'Otopcy porte cet identifiant : une requête signée pour un autre site est refusée.
-6. Copier `middleware.ts` à la racine du projet, ou dans `src/`. C'est lui qui applique une suspension décidée dans Pilote. Si le projet a déjà un middleware, y ajouter l'appel à `suspendu()`.
-7. Déployer, puis dans Pilote, sur la ligne du site, cliquer sur « Activer le connecteur Next.js » puis « Relever maintenant ».
+Works with the App Router and the Pages Router, on Node.js and on the Edge runtime, from Next.js 13.4.
 
-## Ce qui n'est pas fait à distance
+## Install in 3 steps
 
-Un site compilé ne se met pas à jour en place. Le client demande la mise à jour depuis son espace, avec une demande d'amélioration. L'équipe met à jour les dépendances, teste, puis déploie.
+**1. Install the package and set two environment variables** at your host (Vercel, Netlify, your server...). Their values are shown in your Otopcy account. Neither is a secret. Both must be available at build time and at run time (the default on Vercel and Netlify).
+
+```bash
+npm install @otopcy/connect
+```
+
+```
+OTOPCY_CLE_PUBLIQUE=<Otopcy's public key>
+OTOPCY_SITE=<your site id at Otopcy>
+```
+
+**2. Wrap your Next.js config**, so the report is prepared at each build:
+
+```js
+// next.config.mjs
+import { withOtopcy } from '@otopcy/connect/config';
+
+export default withOtopcy({
+  // your existing config
+});
+```
+
+**3. Add the route, the middleware and the counter**, one line each:
+
+```ts
+// app/api/otopcy/route.ts (App Router)
+export { GET } from '@otopcy/connect/route';
+
+// or pages/api/otopcy.ts (Pages Router)
+export { default } from '@otopcy/connect/pages';
+```
+
+```ts
+// proxy.ts (Next.js 16 and later)
+export { proxy } from '@otopcy/connect/middleware';
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };
+
+// or middleware.ts (Next.js 13 to 15)
+export { middleware } from '@otopcy/connect/middleware';
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };
+```
+
+```tsx
+// app/layout.tsx (or pages/_document.tsx), inside <body>
+import { OtopcyVisites } from '@otopcy/connect/visites';
+
+<OtopcyVisites />
+```
+
+With a `src/` folder, these files go in `src/` as usual. Deploy: Otopcy's team then turns the connector on for your site.
+
+## Already have a middleware?
+
+Call `suspendu()` at the start of yours:
+
+```ts
+import { suspendu, pageIndisponible } from '@otopcy/connect/middleware';
+
+export async function middleware(req) {
+  if (!req.nextUrl.pathname.startsWith('/api/otopcy') && await suspendu()) return pageIndisponible(req.headers.get('accept-language') || '');
+  // your middleware
+}
+```
+
+## Security
+
+- `/api/otopcy` answers `404` to any request without a valid Ed25519 signature from Otopcy, made less than 5 minutes ago. The signature carries the site id: a request signed for another site is refused.
+- The package holds no secret. The public key only verifies signatures.
+- The report holds no personal data: package names, versions and vulnerability titles.
+- The visit counter (`https://otopcy.com/mesure.js`) sets no cookie, uses no browser storage and keeps no IP address.
+- The suspension status is read at most every 2 minutes. If Otopcy does not answer, the site stays online. Visitors never see the reason for a suspension.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

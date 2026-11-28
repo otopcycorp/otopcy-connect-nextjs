@@ -1,0 +1,38 @@
+{
+  "name": "@otopcy/connect",
+  "version": "1.0.0",
+  "description": "Connects a Next.js website to Otopcy+ Pro: signed health report, suspension page and cookieless visit counter.",
+  "keywords": ["nextjs", "next", "otopcy", "monitoring", "uptime", "analytics", "dependencies", "vulnerabilities"],
+  "homepage": "https://otopcy.com/otopcy-plus-pro",
+  "bugs": "https://github.com/otopcycorp/otopcy-connect-nextjs/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/otopcycorp/otopcy-connect-nextjs.git" },
+  "license": "MIT",
+  "author": "Otopcy (https://otopcy.com)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./route": { "types": "./dist/route.d.ts", "default": "./dist/route.js" },
+    "./pages": { "types": "./dist/pages.d.ts", "default": "./dist/pages.js" },
+    "./middleware": { "types": "./dist/middleware.d.ts", "default": "./dist/middleware.js" },
+    "./visites": { "types": "./dist/visites.d.ts", "default": "./dist/visites.js" },
+    "./config": { "types": "./dist/config.d.ts", "default": "./dist/config.js" },
+    "./signature": { "types": "./dist/signature.d.ts", "default": "./dist/signature.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.fr.md", "CHANGELOG.md"],
+  "engines": { "node": ">=18.18" },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "test": "npm run build && node --test test/connect.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": { "next": ">=13.4", "react": ">=18" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "typescript": "^7.0.2"
+  },
+  "publishConfig": { "access": "public", "provenance": true }
+}
