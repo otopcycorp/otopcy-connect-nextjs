@@ -11,6 +11,7 @@ import pages from '../dist/pages.js';
 import { middleware, proxy } from '../dist/middleware.js';
 import { OtopcyVisites } from '../dist/visites.js';
 import { preparerRapport, withOtopcy } from '../dist/config.js';
+import { onRequestError, erreursServeur } from '../dist/erreurs.js';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const CLE = publicKey.export({ format: 'der', type: 'spki' }).subarray(12).toString('base64'); // raw 32-byte key, as shown in Pilote
@@ -47,7 +48,8 @@ test('App Router GET: 404 without signature, report with one', async () => {
   assert.equal(j.next, '16.0.0'); assert.equal(j.build.id, 'abc'); assert.equal(j.node, process.versions.node); assert.equal(j.connecteur, VERSION);
   delete process.env.OTOPCY_RAPPORT;
   const sans = await (await GET(new Request('https://exemple.cm/api/otopcy', { headers: { 'x-otopcy-temps': t, 'x-otopcy-signature': signer(t, SITE) } }))).json();
-  assert.deepEqual(Object.keys(sans).sort(), ['connecteur', 'node'], 'without withOtopcy(): versions only');
+  assert.deepEqual(Object.keys(sans).sort(), ['connecteur', 'erreurs', 'erreurs_depuis', 'node'], 'without withOtopcy(): versions and errors only');
+  assert.deepEqual(sans.erreurs, []);
 });
 
 test('Pages Router handler answers the same way', async () => {
@@ -112,4 +114,30 @@ test('preparerRapport reads the installed versions', () => {
   assert.equal(r.next, '16.1.0'); assert.equal(r.react, '');
   assert.ok(r.build.id && !Number.isNaN(Date.parse(r.build.date)));
   assert.ok(Array.isArray(r.dependances.perimees) && Array.isArray(r.dependances.failles));
+});
+
+test('server errors: grouped by type, route and message, counted, then served in the signed report', async () => {
+  const ctx = { routerKind: 'App Router', routePath: '/blog/[slug]', routeType: 'render' };
+  const req = { path: '/blog/mon-article?email=a@b.c', method: 'GET', headers: {} };
+  onRequestError(new TypeError("Cannot read properties of undefined (reading 'titre')"), req, ctx);
+  onRequestError(new TypeError("Cannot read properties of undefined (reading 'titre')"), req, ctx);
+  onRequestError(new TypeError("Cannot read properties of undefined (reading 'titre')"), req, ctx);
+  onRequestError(new Error('Commande 4512 introuvable'), req, { ...ctx, routePath: '/api/commandes', routeType: 'route' });
+  onRequestError(new Error('Commande 9001 introuvable'), req, { ...ctx, routePath: '/api/commandes', routeType: 'route' });
+  onRequestError(Object.assign(new Error('NEXT_NOT_FOUND'), { digest: 'NEXT_NOT_FOUND' }), req, ctx); // notFound(): not a bug
+  onRequestError(Object.assign(new Error('NEXT_REDIRECT'), { digest: 'NEXT_REDIRECT;replace;/;307;' }), req, ctx);
+  onRequestError('a string was thrown', req, undefined);
+  const { erreurs, depuis } = erreursServeur();
+  assert.ok(!isNaN(Date.parse(depuis)));
+  assert.equal(erreurs.length, 3);
+  assert.deepEqual([erreurs[0].type, erreurs[0].route, erreurs[0].nombre], ['TypeError', '/blog/[slug]', 3]);
+  assert.deepEqual([erreurs[1].route, erreurs[1].nombre, erreurs[1].message], ['/api/commandes', 2, 'Commande 4512 introuvable']);
+  assert.equal(erreurs[2].message, 'a string was thrown');
+  assert.ok(!JSON.stringify(erreurs).includes('a@b.c'), 'the visited address is never kept');
+  for (let i = 0; i < 60; i++) onRequestError(new Error(`erreur différente ${'x'.repeat(i)}`), req, ctx);
+  assert.equal(erreursServeur().erreurs.length, 50, 'at most 50 groups');
+  process.env.OTOPCY_CLE_PUBLIQUE = CLE; process.env.OTOPCY_SITE = SITE;
+  const t = String(Date.now());
+  const j = await (await GET(new Request('https://exemple.cm/api/otopcy', { headers: { 'x-otopcy-temps': t, 'x-otopcy-signature': signer(t, SITE) } }))).json();
+  assert.equal(j.erreurs.length, 50); assert.equal(j.erreurs_depuis, depuis);
 });

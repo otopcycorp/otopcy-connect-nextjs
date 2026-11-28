@@ -8,7 +8,8 @@ Une fois installé, Otopcy relève chaque heure, avec une requête qu'il signe :
 
 - les versions de Next.js, de React et de Node.js ;
 - l'identifiant et la date de la compilation en ligne ;
-- les dépendances périmées (`npm outdated`) et leurs failles connues (`npm audit`), calculées à la compilation.
+- les dépendances périmées (`npm outdated`) et leurs failles connues (`npm audit`), calculées à la compilation ;
+- les erreurs du serveur, regroupées et comptées (dès la version 1.1.0, avec `instrumentation.ts`).
 
 Le paquet ajoute aussi un compteur de visites sans cookie, et permet à Otopcy d'afficher une page neutre « temporairement indisponible » quand un site est suspendu.
 
@@ -67,6 +68,19 @@ import { OtopcyVisites } from '@otopcy/connect/visites';
 
 Avec un dossier `src/`, ces fichiers vont dans `src/`, comme d'habitude. Déployer : l'équipe Otopcy active ensuite le connecteur de votre site.
 
+## Erreurs du serveur (Next.js 15 et plus)
+
+Ajoutez une ligne de plus, dans `instrumentation.ts` à la racine du projet (ou dans `src/`) :
+
+```ts
+// instrumentation.ts
+export { onRequestError } from '@otopcy/connect/erreurs';
+```
+
+Chaque erreur levée pendant l'affichage d'une page, dans une route, une action serveur ou le middleware est regroupée par type, message et modèle de route (`/blog/[slug]`), puis comptée. Otopcy les affiche dans « Voir le détail » du site. Le projet a déjà un `instrumentation.ts` ? Appelez `onRequestError(err, request, context)` depuis le vôtre.
+
+Les compteurs vivent dans la mémoire du serveur, depuis son dernier démarrage (50 groupes au plus). Chez un hébergeur sans serveur fixe, chaque instance garde les siens : Otopcy montre ceux de l'instance qui répond.
+
 ## Le projet a déjà un middleware ?
 
 Appeler `suspendu()` au début du vôtre :
@@ -84,13 +98,13 @@ export async function middleware(req) {
 
 - `/api/otopcy` répond `404` à toute requête sans signature Ed25519 valide d'Otopcy, faite il y a moins de 5 minutes. La signature porte l'identifiant du site : une requête signée pour un autre site est refusée.
 - Le paquet ne contient aucun secret. La clé publique sert seulement à vérifier les signatures.
-- Le rapport ne contient aucune donnée personnelle : noms de paquets, versions et titres de failles.
+- Le rapport ne contient aucune donnée personnelle : noms de paquets, versions, titres de failles et, pour les erreurs du serveur, leur type, leur message et le modèle de route, jamais l'adresse visitée ni la requête.
 - Le compteur de visites (`https://otopcy.com/mesure.js`) ne pose aucun cookie, n'utilise aucun stockage du navigateur et ne garde aucune adresse IP.
 - L'état de suspension est relu au plus toutes les 2 minutes. Si Otopcy ne répond pas, le site reste en ligne. Les visiteurs ne voient jamais le motif d'une suspension.
 
 ## Mise à jour d'un site
 
-Un site compilé ne se met pas à jour en place. Le client demande la mise à jour depuis son espace, avec une demande d'amélioration. L'équipe met à jour les dépendances, teste, puis déploie.
+Un site compilé ne se met pas à jour en place. Si le dépôt GitHub du site est relié à Otopcy (application Otopcy Connect), le client clique « Proposer la mise à jour » sur une dépendance : Otopcy ouvre une demande de fusion, l'hébergeur publie un aperçu, le client le teste puis valide. Sinon, il la demande à l'équipe avec une demande d'amélioration.
 
 ## Liens et support
 

@@ -8,7 +8,8 @@ Once installed, Otopcy reads every hour, through a request it signs:
 
 - the versions of Next.js, React and Node.js;
 - the id and date of the current build;
-- outdated dependencies (`npm outdated`) and known vulnerabilities (`npm audit`), computed at build time.
+- outdated dependencies (`npm outdated`) and known vulnerabilities (`npm audit`), computed at build time;
+- server errors, grouped and counted (from version 1.1.0, with `instrumentation.ts`).
 
 It also adds a cookieless visit counter and lets Otopcy put up a neutral "temporarily unavailable" page when a site is suspended.
 
@@ -67,6 +68,19 @@ import { OtopcyVisites } from '@otopcy/connect/visites';
 
 With a `src/` folder, these files go in `src/` as usual. Deploy: Otopcy's team then turns the connector on for your site.
 
+## Server errors (Next.js 15 and later)
+
+Add one more line, in `instrumentation.ts` at the root of the project (or in `src/`):
+
+```ts
+// instrumentation.ts
+export { onRequestError } from '@otopcy/connect/erreurs';
+```
+
+Each error thrown while rendering a page, in a route handler, a server action or the middleware is grouped by type, message and route pattern (`/blog/[slug]`), and counted. Otopcy shows them in "Voir le détail" of the site. Already have an `instrumentation.ts`? Call `onRequestError(err, request, context)` from yours.
+
+The counts live in the memory of the server process, since its last start (at most 50 groups). On a serverless host, each instance keeps its own counts: Otopcy shows those of the instance that answers.
+
 ## Already have a middleware?
 
 Call `suspendu()` at the start of yours:
@@ -84,7 +98,7 @@ export async function middleware(req) {
 
 - `/api/otopcy` answers `404` to any request without a valid Ed25519 signature from Otopcy, made less than 5 minutes ago. The signature carries the site id: a request signed for another site is refused.
 - The package holds no secret. The public key only verifies signatures.
-- The report holds no personal data: package names, versions and vulnerability titles.
+- The report holds no personal data: package names, versions, vulnerability titles, and for server errors their type, message and route pattern, never the visited address or the request.
 - The visit counter (`https://otopcy.com/mesure.js`) sets no cookie, uses no browser storage and keeps no IP address.
 - The suspension status is read at most every 2 minutes. If Otopcy does not answer, the site stays online. Visitors never see the reason for a suspension.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (2026-11-28)
+
+- `@otopcy/connect/erreurs`: `onRequestError` for `instrumentation.ts` (Next.js 15 and later). Server errors are grouped by type, message and route pattern, counted, and added to the signed report (`erreurs`, `erreurs_depuis`). No request or visitor data is kept.
+
 ## 1.0.1 (2026-11-28)
 
 - Otopcy banner, step-by-step guide (otopcy.com/otopcy-connect-nextjs), links and support contact in the README.

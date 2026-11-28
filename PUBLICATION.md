@@ -2,6 +2,8 @@
 
 État au 28 novembre 2026 : la version 1.0.1 est en ligne sur npm, avec provenance, publiée sans jeton (publieur de confiance validé, jeton provisoire et secret `NPM_TOKEN` supprimés). La version `0.0.0-stage` de la liste est un emplacement créé par npm pour la publication préparée, pas une version du paquet. Les 8 tests passent (`npm test`), et le paquet a été essayé sur un vrai site Next.js 16.4.6 : route App Router, route Pages Router, route Edge et compteur de visites.
 
+Version 1.1.0 (28 novembre 2026, fin d'après-midi) : erreurs du serveur regroupées (`@otopcy/connect/erreurs`, avec `instrumentation.ts`), 9 tests. Copie et étiquette `v1.1.0` envoyées au dépôt public : le workflow la prépare sur npm, elle attend votre approbation sur npmjs.com (Staged Packages).
+
 ## Pourquoi un dépôt GitHub public à part
 
 npm ne signe la provenance (le lien vérifiable entre le paquet et son code source) que pour un dépôt **public**. Le dépôt du site, `otopcycorp/Otopcy-website`, est privé. Le paquet se publie donc depuis un petit dépôt public, `otopcycorp/otopcy-connect-nextjs`, qui reçoit seulement le contenu de `connecteurs/nextjs/`. Le code reste écrit ici ; le dépôt public en est une copie. Il ne contient aucun secret : le code du paquet est de toute façon lisible par tous sur npm.
@@ -37,5 +39,5 @@ Le README l'affiche depuis le dépôt public (adresse `raw.githubusercontent.com
 ## Compatibilité à surveiller
 
 - Le protocole de signature est celui de `supabase/functions/pro-connecteur` (`tirerNext`) : signature Ed25519 de `<horodatage en ms>.<identifiant du site>`, en-têtes `x-otopcy-temps` et `x-otopcy-signature`. Toute modification d'un côté doit se faire des deux côtés.
-- Le rapport est lu par `analyserNext` (`supabase/functions/pro-connecteur/analyse.ts`) : champs `next`, `react`, `node`, `connecteur`, `build`, `dependances.perimees`, `dependances.failles`.
+- Le rapport est lu par `analyserNext` (`supabase/functions/pro-connecteur/analyse.ts`) : champs `next`, `react`, `node`, `connecteur`, `build`, `dependances.perimees`, `dependances.failles`, `erreurs` et `erreurs_depuis` (1.1.0).
 - Les sites qui avaient copié l'ancienne route continuent de fonctionner : le protocole n'a pas changé.

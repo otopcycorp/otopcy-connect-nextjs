@@ -1,7 +1,9 @@
 // Verifies a request signed by Otopcy: Ed25519 signature of "<timestamp in ms>.<site id>", made by the pro-connecteur function.
 // Web Crypto only, so it runs on Node.js (18.18+) and on the Edge runtime alike.
 
-export const VERSION = '1.0.1';
+import { erreursServeur } from './erreurs.js';
+
+export const VERSION = '1.1.0';
 
 const octets = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
@@ -28,5 +30,6 @@ export async function repondre(temps: string, signature: string): Promise<{ stat
   // written in full so that Next.js inlines the report prepared by withOtopcy() at build time
   try { rapport = JSON.parse(process.env.OTOPCY_RAPPORT || '{}'); } catch { /* no report: versions of Node.js and of the connector only */ }
   const node = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node || '';
-  return { status: 200, corps: JSON.stringify({ ...rapport, node, connecteur: VERSION }) };
+  const { depuis, erreurs } = erreursServeur(); // empty until instrumentation.ts exports onRequestError
+  return { status: 200, corps: JSON.stringify({ ...rapport, node, connecteur: VERSION, erreurs, erreurs_depuis: depuis }) };
 }
