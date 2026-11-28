@@ -10,26 +10,25 @@ Le fichier `.github/workflows/publier.yml` de ce dossier devient, dans le dépô
 
 ## Ce que vous faites (une fois)
 
-1. **Compte npm** : créer le compte sur https://www.npmjs.com/signup et activer la double authentification. Vous saisissez vous-même le mot de passe et les codes.
-2. **Organisation npm `otopcy`** (gratuite pour les paquets publics) : https://www.npmjs.com/org/create. Elle porte le nom `@otopcy/...`.
-3. **Dépôt GitHub public** `otopcycorp/otopcy-connect-nextjs`, vide (sans README ni licence : ils viennent d'ici).
-4. **Envoyer le dossier** dans ce dépôt, depuis la racine du dépôt du site :
+1. **Compte npm `otopcy`** (créé le 28 novembre 2026, adresse hello@otopcy.com), avec la double authentification. Son nom porte directement les paquets `@otopcy/...` : pas d'organisation. Sur npm, un compte et une organisation ne peuvent pas avoir le même nom. Pour travailler à plusieurs plus tard, npm propose de convertir le compte en organisation (Create New Organization, « Convert @otopcy into an org »).
+2. **Dépôt GitHub public** `otopcycorp/otopcy-connect-nextjs` : créé le 28 novembre 2026 et rempli avec ce dossier.
+3. **Envoyer le dossier** dans ce dépôt, depuis la racine du dépôt du site :
    ```bash
    git push https://github.com/otopcycorp/otopcy-connect-nextjs.git "$(git subtree split --prefix connecteurs/nextjs)":refs/heads/main
    ```
-5. **Jeton npm pour la première publication** : sur npmjs.com, Access Tokens, Generate New Token, « Granular Access Token », droit « Read and write » sur l'organisation `otopcy`, durée courte. Dans le dépôt public : Settings, Secrets and variables, Actions, New repository secret, nom `NPM_TOKEN`. Vous seul saisissez ce jeton.
-6. **Publier la version 1.0.0** : créer l'étiquette sur la copie envoyée.
+4. **Jeton npm pour la première publication** : sur npmjs.com, Access Tokens, Generate New Token, « Granular Access Token », droit « Read and write » sur les paquets du compte `otopcy`, durée courte. Dans le dépôt public : Settings, Secrets and variables, Actions, New repository secret, nom `NPM_TOKEN`. Vous seul saisissez ce jeton.
+5. **Publier la version 1.0.0** : créer l'étiquette sur la copie envoyée.
    ```bash
    git push https://github.com/otopcycorp/otopcy-connect-nextjs.git "$(git subtree split --prefix connecteurs/nextjs)":refs/tags/v1.0.0
    ```
    Le workflow « Publier sur npm » se lance dans l'onglet Actions du dépôt public. Une fois vert, le paquet est sur https://www.npmjs.com/package/@otopcy/connect, avec la mention de provenance.
-7. **Passer à la publication sans jeton** (recommandé) : sur la page du paquet, Settings, Trusted Publisher, GitHub Actions : dépôt `otopcycorp/otopcy-connect-nextjs`, workflow `publier.yml`, environnement `npm`. Puis supprimer le secret `NPM_TOKEN` du dépôt et le jeton sur npmjs.com. Les versions suivantes se publient alors sans aucun jeton stocké.
+6. **Passer à la publication sans jeton** (recommandé) : sur la page du paquet, Settings, Trusted Publisher, GitHub Actions : dépôt `otopcycorp/otopcy-connect-nextjs`, workflow `publier.yml`, environnement `npm`. Puis supprimer le secret `NPM_TOKEN` du dépôt et le jeton sur npmjs.com. Les versions suivantes se publient alors sans aucun jeton stocké.
 
 ## Chaque nouvelle version
 
 1. Modifier `src/`, compléter `test/`, puis monter la version à deux endroits : `package.json` et la constante `VERSION` de `src/signature.ts` (un test vérifie qu'elles sont égales). Ajouter une section au `CHANGELOG.md`.
 2. `npm test` dans ce dossier.
-3. Enregistrer dans le dépôt du site, puis envoyer la copie et l'étiquette (étapes 4 et 6 ci-dessus, avec le nouveau numéro).
+3. Enregistrer dans le dépôt du site, puis envoyer la copie et l'étiquette (étapes 3 et 5 ci-dessus, avec le nouveau numéro).
 
 ## Compatibilité à surveiller
 
