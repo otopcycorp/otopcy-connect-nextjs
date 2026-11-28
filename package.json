@@ -1,6 +1,6 @@
 {
   "name": "@otopcy/connect",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Connects a Next.js website to Otopcy+ Pro: signed health report, suspension page and cookieless visit counter.",
   "keywords": ["nextjs", "next", "otopcy", "monitoring", "uptime", "analytics", "dependencies", "vulnerabilities"],
   "homepage": "https://otopcy.com/otopcy-plus-pro",

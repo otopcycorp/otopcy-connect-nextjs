@@ -1,12 +1,12 @@
 # Publier @otopcy/connect sur npm
 
-État au 28 novembre 2026 : le paquet (version 1.0.0) est prêt. Ses 8 tests passent (`npm test`), et il a été essayé sur un vrai site Next.js 16.4.6 : route App Router, route Pages Router, route Edge et compteur de visites. Il n'est pas encore publié.
+État au 28 novembre 2026 : la version 1.0.0 est publiée sur npm, avec provenance. La version 1.0.1 (bannière, guide et contacts dans le README) est prête. Les 8 tests passent (`npm test`), et le paquet a été essayé sur un vrai site Next.js 16.4.6 : route App Router, route Pages Router, route Edge et compteur de visites.
 
 ## Pourquoi un dépôt GitHub public à part
 
 npm ne signe la provenance (le lien vérifiable entre le paquet et son code source) que pour un dépôt **public**. Le dépôt du site, `otopcycorp/Otopcy-website`, est privé. Le paquet se publie donc depuis un petit dépôt public, `otopcycorp/otopcy-connect-nextjs`, qui reçoit seulement le contenu de `connecteurs/nextjs/`. Le code reste écrit ici ; le dépôt public en est une copie. Il ne contient aucun secret : le code du paquet est de toute façon lisible par tous sur npm.
 
-Le fichier `.github/workflows/publier.yml` de ce dossier devient, dans le dépôt public, le workflow qui publie sur npm à chaque étiquette de version (`v1.0.0`, `v1.0.1`...). Il vérifie que l'étiquette correspond à `package.json`, lance les tests, puis publie avec provenance.
+Le fichier `.github/workflows/publier.yml` de ce dossier devient, dans le dépôt public, le workflow qui prépare la publication sur npm à chaque étiquette de version (`v1.0.0`, `v1.0.1`...). Il vérifie que l'étiquette correspond à `package.json`, lance les tests, puis prépare la version sur npm avec provenance ; vous la validez ensuite sur npm.
 
 ## Ce que vous faites (une fois)
 
@@ -16,19 +16,23 @@ Le fichier `.github/workflows/publier.yml` de ce dossier devient, dans le dépô
    ```bash
    git push https://github.com/otopcycorp/otopcy-connect-nextjs.git "$(git subtree split --prefix connecteurs/nextjs)":refs/heads/main
    ```
-4. **Jeton npm pour la première publication** : sur npmjs.com, Access Tokens, Generate New Token, « Granular Access Token », droit « Read and write » sur les paquets du compte `otopcy`, durée courte. Dans le dépôt public : Settings, Secrets and variables, Actions, New repository secret, nom `NPM_TOKEN`. Vous seul saisissez ce jeton.
-5. **Publier la version 1.0.0** : créer l'étiquette sur la copie envoyée.
-   ```bash
-   git push https://github.com/otopcycorp/otopcy-connect-nextjs.git "$(git subtree split --prefix connecteurs/nextjs)":refs/tags/v1.0.0
-   ```
-   Le workflow « Publier sur npm » se lance dans l'onglet Actions du dépôt public. Une fois vert, le paquet est sur https://www.npmjs.com/package/@otopcy/connect, avec la mention de provenance.
-6. **Passer à la publication sans jeton** (recommandé) : sur la page du paquet, Settings, Trusted Publisher, GitHub Actions : dépôt `otopcycorp/otopcy-connect-nextjs`, workflow `publier.yml`, environnement `npm`. Puis supprimer le secret `NPM_TOKEN` du dépôt et le jeton sur npmjs.com. Les versions suivantes se publient alors sans aucun jeton stocké.
+4. **Première publication (1.0.0, 28 novembre 2026)** : faite avec un jeton npm provisoire (secret `NPM_TOKEN` du dépôt public), puis l'étiquette `v1.0.0`. Le paquet est sur https://www.npmjs.com/package/@otopcy/connect, avec la mention de provenance.
+5. **Publication sans jeton** : sur la page du paquet, Settings, Trusted Publisher, GitHub Actions : dépôt `otopcycorp/otopcy-connect-nextjs`, workflow `publier.yml`, environnement `npm`, sans cocher « Allow npm publish ». GitHub ne fait donc que préparer chaque version (`npm stage publish`) ; elle n'est en ligne qu'après votre validation sur npm. Ensuite, supprimer le secret `NPM_TOKEN` du dépôt et le jeton sur npmjs.com (Access Tokens).
 
 ## Chaque nouvelle version
 
 1. Modifier `src/`, compléter `test/`, puis monter la version à deux endroits : `package.json` et la constante `VERSION` de `src/signature.ts` (un test vérifie qu'elles sont égales). Ajouter une section au `CHANGELOG.md`.
 2. `npm test` dans ce dossier.
-3. Enregistrer dans le dépôt du site, puis envoyer la copie et l'étiquette (étapes 3 et 5 ci-dessus, avec le nouveau numéro).
+3. Enregistrer dans le dépôt du site, puis envoyer la copie et l'étiquette (étape 3 ci-dessus, puis la même commande avec `refs/tags/v<numéro>` au lieu de `refs/heads/main`).
+4. Le workflow « Préparer sur npm » lance les tests et prépare la version. Sur npmjs.com, Staged Packages (ou `npm stage approve <identifiant>`), vérifier puis approuver la version avec la double authentification : elle est alors en ligne.
+
+## Bannière du README
+
+`assets/banner.png` (1544 × 500) se refait depuis `assets/source.html`, à la racine de ce dossier :
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=1 --window-size=1544,500 --screenshot="$PWD/assets/banner.png" "file://$PWD/assets/source.html"
+```
+Le README l'affiche depuis le dépôt public (adresse `raw.githubusercontent.com`), pour npm comme pour GitHub. La page d'explication du site est `site/otopcy-connect-nextjs.html` (otopcy.com/otopcy-connect-nextjs).
 
 ## Compatibilité à surveiller
 

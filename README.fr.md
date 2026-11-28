@@ -1,6 +1,8 @@
+<p align="center"><a href="https://otopcy.com/otopcy-connect-nextjs"><img src="https://raw.githubusercontent.com/otopcycorp/otopcy-connect-nextjs/main/assets/banner.png" alt="Otopcy Connect for Next.js" width="100%"></a></p>
+
 # @otopcy/connect
 
-Relie un site Next.js à [Otopcy+ Pro](https://otopcy.com/otopcy-plus-pro), le service de suivi de sites d'Otopcy. English version: [README.md](README.md).
+Le paquet officiel d'Otopcy pour Next.js. Il relie votre site à [Otopcy+ Pro](https://otopcy.com/fr/otopcy-plus-pro), le service gratuit de suivi de sites d'Otopcy. Guide pas à pas : [otopcy.com/fr/otopcy-connect-nextjs](https://otopcy.com/fr/otopcy-connect-nextjs). English version: [README.md](README.md).
 
 Une fois installé, Otopcy relève chaque heure, avec une requête qu'il signe :
 
@@ -89,6 +91,13 @@ export async function middleware(req) {
 ## Mise à jour d'un site
 
 Un site compilé ne se met pas à jour en place. Le client demande la mise à jour depuis son espace, avec une demande d'amélioration. L'équipe met à jour les dépendances, teste, puis déploie.
+
+## Liens et support
+
+- **Votre espace Otopcy+ Pro** : [otopcy.com/fr/compte](https://otopcy.com/fr/compte#pro). Ajoutez votre site, puis cliquez sur « Installer sur mon site Next.js » pour voir vos deux valeurs.
+- **Guide pas à pas** : [otopcy.com/fr/otopcy-connect-nextjs](https://otopcy.com/fr/otopcy-connect-nextjs)
+- **Support** : [hello@otopcy.com](mailto:hello@otopcy.com). L'équipe peut aussi installer le paquet pour vous, et active le relevé de votre site une fois déployé.
+- **Code source et signalements** : [github.com/otopcycorp/otopcy-connect-nextjs](https://github.com/otopcycorp/otopcy-connect-nextjs)
 
 ## Licence
 

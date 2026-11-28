@@ -1,8 +1,8 @@
-# Publishes @otopcy/connect on npm, with provenance, for each version tag (v1.0.1, v1.1.0...).
+# Prepares each version tag (v1.0.1, v1.1.0...) of @otopcy/connect on npm, with provenance.
 # Runs in the public repository otopcycorp/otopcy-connect-nextjs: npm only signs provenance for public repositories.
-# Authentication: npm trusted publishing (OIDC, no token) once it is set up on npmjs.com,
-# otherwise the NPM_TOKEN secret of the repository (entered by the account owner, never written here).
-name: Publier sur npm
+# Authentication: npm trusted publishing (OIDC), no token stored. The version is staged ("npm stage publish"):
+# it goes live only once the account owner approves it on npmjs.com (Staged Packages) with two-factor authentication.
+name: Préparer sur npm
 
 on:
   push:
@@ -22,11 +22,9 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1 or later
+      - run: npm install -g npm@latest # trusted publishing and staged publishing need a recent npm
       - name: The tag matches the version in package.json
         run: test "v$(node -p 'require(`./package.json`).version')" = "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm test
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm stage publish . --provenance --access public

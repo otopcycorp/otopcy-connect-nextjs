@@ -1,6 +1,8 @@
+<p align="center"><a href="https://otopcy.com/otopcy-connect-nextjs"><img src="https://raw.githubusercontent.com/otopcycorp/otopcy-connect-nextjs/main/assets/banner.png" alt="Otopcy Connect for Next.js" width="100%"></a></p>
+
 # @otopcy/connect
 
-Connects a Next.js website to [Otopcy+ Pro](https://otopcy.com/otopcy-plus-pro), the website care service by Otopcy. Version française : [README.fr.md](README.fr.md).
+The official Otopcy package for Next.js. It connects your website to [Otopcy+ Pro](https://otopcy.com/otopcy-plus-pro), the free website care service by Otopcy. Step-by-step guide: [otopcy.com/otopcy-connect-nextjs](https://otopcy.com/otopcy-connect-nextjs). Version française : [README.fr.md](README.fr.md).
 
 Once installed, Otopcy reads every hour, through a request it signs:
 
@@ -85,6 +87,13 @@ export async function middleware(req) {
 - The report holds no personal data: package names, versions and vulnerability titles.
 - The visit counter (`https://otopcy.com/mesure.js`) sets no cookie, uses no browser storage and keeps no IP address.
 - The suspension status is read at most every 2 minutes. If Otopcy does not answer, the site stays online. Visitors never see the reason for a suspension.
+
+## Links and support
+
+- **Your Otopcy+ Pro space**: [otopcy.com/account](https://otopcy.com/account#pro). Add your website, then click "Install on my Next.js website" to see your two values.
+- **Step-by-step guide**: [otopcy.com/otopcy-connect-nextjs](https://otopcy.com/otopcy-connect-nextjs)
+- **Support**: [hello@otopcy.com](mailto:hello@otopcy.com). The team can also install the package for you, and turns on the monitoring of your website once it is deployed.
+- **Source code and issues**: [github.com/otopcycorp/otopcy-connect-nextjs](https://github.com/otopcycorp/otopcy-connect-nextjs)
 
 ## License
 

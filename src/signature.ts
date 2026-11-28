@@ -1,7 +1,7 @@
 // Verifies a request signed by Otopcy: Ed25519 signature of "<timestamp in ms>.<site id>", made by the pro-connecteur function.
 // Web Crypto only, so it runs on Node.js (18.18+) and on the Edge runtime alike.
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 const octets = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 

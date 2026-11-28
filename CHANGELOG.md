@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-11-28)
+
+- Otopcy banner, step-by-step guide (otopcy.com/otopcy-connect-nextjs), links and support contact in the README.
+- Published with npm trusted publishing (no stored token): each version is staged by GitHub Actions, then approved by the account owner with two-factor authentication.
+- No change to the code.
+
 ## 1.0.0 (2026-11-28)
 
 First npm release. Replaces the files that were copied by hand into each project.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Otopcy Connect pour Next.js : bannière du paquet npm</title>
+<!-- Source de la bannière du README (npm et GitHub) : banner.png, 1544 x 500, rendue avec Chrome sans fenêtre (voir PUBLICATION.md). -->
+<style>
+@font-face{font-family:'Yemvak Sans';src:url('../../../site/assets/fonts/YemvakSans.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'Space Grotesk';src:url('../../../site/assets/fonts/SpaceGrotesk.woff2') format('woff2');font-weight:300 700}
+*{box-sizing:border-box;margin:0}
+body{background:#0a0a0a;font-family:'Yemvak Sans',system-ui,sans-serif}
+.c5{display:flex}.c5 i{flex:1}.c5 i:nth-child(1){background:#0076ff}.c5 i:nth-child(2){background:#009d32}.c5 i:nth-child(3){background:#883ff0}.c5 i:nth-child(4){background:#ffa900}.c5 i:nth-child(5){background:#fa0005}
+
+/* icône : l'icône Otopcy, et le lien (un trait bleu) qui la relie au site */
+#icone{position:relative;width:256px;height:256px;overflow:hidden;border-radius:0;background:#fff;display:grid;place-items:center}
+#icone .ico{width:150px;height:150px;margin-top:-14px}
+#icone .lien{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+#icone .lien b{width:22px;height:22px;border:5px solid #0a0a0a;border-radius:50%}
+#icone .lien i{width:26px;height:5px;border-radius:3px;background:#0076ff}
+#icone .lien b.plein{background:#0076ff;border-color:#0076ff}
+#icone .c5{position:absolute;left:0;right:0;bottom:0;height:10px}
+
+/* bannière */
+#banniere{position:relative;width:1544px;height:500px;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,#0e2350 0%,#0a0a0a 62%);color:#fff;display:flex;align-items:center;padding:0 120px;gap:70px}
+#banniere .tuile{flex:none;width:250px;height:250px;border-radius:56px;background:#fff;display:grid;place-items:center;box-shadow:0 40px 90px -30px rgba(0,118,255,.55)}
+#banniere .tuile img{width:160px;height:160px}
+#banniere h1{font-size:104px;font-weight:800;letter-spacing:-.035em;line-height:.95}
+#banniere h1 span{color:#5aa8ff}
+#banniere p{margin-top:26px;max-width:900px;font:500 34px/1.35 'Space Grotesk',sans-serif;color:rgba(255,255,255,.78)}
+#banniere .marque{position:absolute;right:56px;top:44px;font:600 18px 'Space Grotesk',sans-serif;letter-spacing:.32em;color:rgba(255,255,255,.45)}
+#banniere .fil{position:absolute;right:-120px;bottom:-170px;width:620px;opacity:.07;filter:grayscale(1) brightness(3)}
+#banniere .cmd{display:inline-block;margin-top:30px;padding:14px 22px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font:500 28px 'Space Mono',ui-monospace,monospace;color:#7ee787}
+#banniere .tuile .nx{position:absolute;right:-18px;bottom:-18px;width:86px;height:86px;border-radius:24px;background:#fff;display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(0,0,0,.6)}
+#banniere .tuile .nx img{width:56px;height:56px}
+#banniere .tuile{position:relative}
+#banniere .c5{position:absolute;left:0;right:0;bottom:0;height:14px}
+</style>
+</head>
+<body>
+<div id="banniere"><img class="fil" src="../../../site/assets/icon-otopcy.png" alt=""><span class="marque">OVER THE LIMITS</span>
+  <div class="tuile"><img src="../../../site/assets/icon-otopcy.png" alt=""><span class="nx"><img src="../../../site/assets/plateformes/nextjs.svg" alt=""></span></div>
+  <div><h1>Otopcy <span>Connect</span></h1><p>Your Next.js website, followed with Otopcy+ Pro: versions, dependencies, vulnerabilities, deployments and visits.</p><p class="cmd">npm install @otopcy/connect</p></div>
+  <div class="c5"><i></i><i></i><i></i><i></i><i></i></div></div>
+</body>
+</html>
